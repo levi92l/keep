@@ -5,24 +5,24 @@ import {
     Operation, 
     Call, 
     Signature, 
-    Klub
-} from "../Klub.sol";
+    Keep
+} from "../Keep.sol";
 import {
-    KlubFactory
-} from "../KlubFactory.sol";
+    KeepFactory
+} from "../KeepFactory.sol";
 
 import {MockERC20} from "@solmate/test/utils/mocks/MockERC20.sol";
 
 import "@std/Test.sol";
 
-contract KlubTest is Test {
+contract KeepTest is Test {
     using stdStorage for StdStorage;
 
     address clubAddr;
     address clubAddrRepeat;
-    Klub club;
-    Klub clubRepeat;
-    KlubFactory factory;
+    Keep club;
+    Keep clubRepeat;
+    KeepFactory factory;
     MockERC20 mockDai;
 
     uint256 internal EXECUTE_ID;
@@ -69,12 +69,12 @@ contract KlubTest is Test {
         return 
             keccak256(
                 abi.encodePacked(
-                    '\x19\x01',
+                    "\x19\x01",
                     domainSeparator,
                     keccak256(
                         abi.encode(
                             keccak256(
-                                'Execute(Operation op,address to,uint256 value,bytes data,uint256 nonce)'
+                                "Execute(Operation op,address to,uint256 value,bytes data,uint256 nonce)"
                             ),
                             op,
                             to,
@@ -92,10 +92,10 @@ contract KlubTest is Test {
             keccak256(
                 abi.encode(
                     keccak256(
-                        'EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)'
+                        "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"
                     ),
-                    keccak256(bytes('Klub')),
-                    keccak256('1'),
+                    keccak256(bytes("Keep")),
+                    keccak256("1"),
                     block.chainid,
                     addr
                 )
@@ -142,7 +142,7 @@ contract KlubTest is Test {
     /// @notice Set up the testing suite
 
     function setUp() public {
-        club = new Klub();
+        club = new Keep();
         mockDai = new MockERC20('Dai', 'DAI', 18);
         chainId = block.chainid;
 
@@ -150,7 +150,7 @@ contract KlubTest is Test {
         mockDai.mint(address(this), 1000000000 * 1e18);
 
         // Create the factory
-        factory = new KlubFactory(club);
+        factory = new KeepFactory(club);
 
         // Create the Signer[]
         address[] memory signers = new address[](2);
@@ -161,9 +161,9 @@ contract KlubTest is Test {
             ? alice
             : bob;
 
-        (clubAddr, ) = factory.determineClub(name); 
-        club = Klub(clubAddr);
-        // The factory is fully tested in KlubFactory.t.sol
+        (clubAddr, ) = factory.determine(name); 
+        club = Keep(clubAddr);
+        // The factory is fully tested in KeepFactory.t.sol
         factory.deploy(
             calls,
             signers,
@@ -179,7 +179,7 @@ contract KlubTest is Test {
     /// @notice Check setup malconditions
 
     function testRepeatClubSetup() public {
-        clubRepeat = new Klub();
+        clubRepeat = new Keep();
 
         // Create the Signer[]
         address[] memory signers = new address[](2);
@@ -191,7 +191,7 @@ contract KlubTest is Test {
             : bob;
         
         (clubAddrRepeat, ) = factory.determine(name2); 
-        clubRepeat = Klub(clubAddrRepeat);
+        clubRepeat = Keep(clubAddrRepeat);
         factory.deploy(
             calls,
             signers,
@@ -261,7 +261,7 @@ contract KlubTest is Test {
     }
 
     /// -----------------------------------------------------------------------
-    /// Club State Tests
+    /// Keep State Tests
     /// -----------------------------------------------------------------------
 
     function testNonce() public view {
@@ -299,7 +299,7 @@ contract KlubTest is Test {
         mockDai.transfer(address(club), 100);
 
         startHoax(address(club), address(club), type(uint256).max);
-        club.mint(alice, uint256(bytes32(club.batchExecute.selector)), 1, "");
+        club.mint(alice, uint256(bytes32(club.multiExecute.selector)), 1, "");
         vm.stopPrank();
 
         startHoax(address(alice), address(alice), type(uint256).max);
@@ -322,7 +322,7 @@ contract KlubTest is Test {
         call[0].value = 0;
         call[0].data = data;
 
-        club.batchExecute(call);
+        club.multiExecute(call);
         vm.stopPrank();
         assert(mockDai.balanceOf(alice) == 100);
         uint256 nonceAfter = club.nonce();

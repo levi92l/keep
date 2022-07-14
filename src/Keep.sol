@@ -9,7 +9,7 @@ import {ERC721TokenReceiver} from "./utils/ERC721TokenReceiver.sol";
 import {ERC1155TokenReceiver, ERC1155Votes} from "./ERC1155Votes.sol";
 import {Multicall} from "./utils/Multicall.sol";
 
-/// @title Klub
+/// @title Keep
 /// @notice EIP-712 multi-sig with ERC-1155 interface
 /// @author Modified from LilGnosis (https://github.com/m1guelpf/lil-web3/blob/main/src/LilGnosis.sol)
 
@@ -33,7 +33,7 @@ struct Signature {
     bytes32 s;
 }
 
-contract Klub is 
+contract Keep is 
     ERC721TokenReceiver, 
     ERC1155TokenReceiver, 
     ERC1155Votes, 
@@ -43,7 +43,7 @@ contract Klub is
     /// EVENTS
     /// -----------------------------------------------------------------------
 
-    /// @notice Emitted when club executes call
+    /// @notice Emitted when Keep executes call
     event Executed(
         Operation op,
         address indexed to, 
@@ -51,7 +51,7 @@ contract Klub is
         bytes data
     );
 
-    /// @notice Emitted when club creates contract
+    /// @notice Emitted when Keep creates contract
     event ContractCreated(
         Operation op,
         address indexed creation,
@@ -78,7 +78,7 @@ contract Klub is
     error EXECUTE_FAILED();
 
     /// -----------------------------------------------------------------------
-    /// CLUB STORAGE/LOGIC
+    /// KEEP STORAGE/LOGIC
     /// -----------------------------------------------------------------------
     
     /// @notice Record of states for verifying execute()
@@ -87,7 +87,7 @@ contract Klub is
     /// @notice EXECUTE_ID threshold to execute()
     uint64 public quorum;
 
-    /// @notice init() club domain value 
+    /// @notice init() Keep domain value 
     bytes32 internal _INITIAL_DOMAIN_SEPARATOR;
 
     /// @notice execute() ID permission 
@@ -157,7 +157,7 @@ contract Klub is
             keccak256(
                 abi.encode(
                     keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
-                    keccak256(bytes("KaliClub")),
+                    keccak256(bytes("Keep")),
                     keccak256("1"),
                     block.chainid,
                     address(this)
@@ -169,8 +169,8 @@ contract Klub is
     /// INITIALIZATION LOGIC
     /// -----------------------------------------------------------------------
 
-    /// @notice Initialize club configuration
-    /// @param calls Initial club operations
+    /// @notice Initialize Keep configuration
+    /// @param calls Initial Keep operations
     /// @param signers Initial signer set
     /// @param threshold Initial quorum
     function init(
@@ -241,7 +241,7 @@ contract Klub is
     /// EXECUTION LOGIC
     /// -----------------------------------------------------------------------
 
-    /// @notice Execute operation from club with signatures
+    /// @notice Execute operation from Keep with signatures
     /// @param op Enum operation to execute
     /// @param to Address to send operation to
     /// @param value Amount of ETH to send in operation
@@ -260,7 +260,7 @@ contract Klub is
         bytes32 digest = 
             keccak256(
                 abi.encodePacked(
-                    '\x19\x01',
+                    "\x19\x01",
                     DOMAIN_SEPARATOR(),
                     keccak256(
                         abi.encode(
@@ -327,8 +327,8 @@ contract Klub is
         );
     }
     
-    /// @notice Execute operations from club with signed execute() or as governance
-    /// @param calls Club operations as arrays of `op, to, value, data`
+    /// @notice Execute operations from Keep with signed execute() or as Keep key holder
+    /// @param calls Keep operations as arrays of `op, to, value, data`
     /// @return successes Fetches whether operations succeeded
     function multiExecute(Call[] calldata calls) public payable virtual returns (bool[] memory successes) {
         _authorized();
@@ -445,7 +445,7 @@ contract Klub is
         _safeCastTo192(totalSupply[id]);
     }
 
-    /// @notice Club ID burner
+    /// @notice ID burner
     /// @param from Account to burn from
     /// @param id ID to burn
     /// @param amount Balance to burn
@@ -475,7 +475,7 @@ contract Klub is
     /// THRESHOLD SETTING LOGIC
     /// -----------------------------------------------------------------------
     
-    /// @notice Update club quorum threshold
+    /// @notice Update Keep quorum threshold
     /// @param threshold Signature threshold for execute()
     function setQuorum(uint32 threshold) public payable virtual {
         _authorized();

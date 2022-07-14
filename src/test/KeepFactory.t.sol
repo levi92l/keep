@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 pragma solidity >=0.8.4;
 
-import {Call, Klub} from "../Klub.sol";
-import {KlubFactory} from "../KlubFactory.sol";
+import {Call, Keep} from "../Keep.sol";
+import {KeepFactory} from "../KeepFactory.sol";
 
 import "@std/Test.sol";
 
-contract KlubFactoryTest is Test {
+contract KeepFactoryTest is Test {
     address clubAddr;
-    Klub clubSig;
-    KlubFactory factory;
+    Keep clubSig;
+    KeepFactory factory;
 
     address[] signers;
 
@@ -32,9 +32,9 @@ contract KlubFactoryTest is Test {
 
     function setUp() public {
         // create the templates
-        clubSig = new Klub();
+        clubSig = new Keep();
         // create the factory
-        factory = new KlubFactory(clubSig);
+        factory = new KeepFactory(clubSig);
         // Create the signers
         signers.push(alice);
         signers.push(bob);
@@ -51,7 +51,7 @@ contract KlubFactoryTest is Test {
     
     function testDetermination() public {
         (clubAddr, ) = factory.determine(name); 
-        clubSig = Klub(clubAddr);
+        clubSig = Keep(clubAddr);
         factory.deploy(
             calls,
             signers,

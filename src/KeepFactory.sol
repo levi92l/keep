@@ -5,14 +5,14 @@ pragma solidity >=0.8.4;
 import {
     Call, 
     Multicall, 
-    Klub
-} from "./Klub.sol";
+    Keep
+} from "./Keep.sol";
 
 /// @dev Libraries
 import {ClonesWithImmutableArgs} from "./libraries/ClonesWithImmutableArgs.sol";
 
-/// @notice Klub Factory
-contract KlubFactory is Multicall {
+/// @notice Keep Factory
+contract KeepFactory is Multicall {
     /// -----------------------------------------------------------------------
     /// LIBRARY USAGE
     /// -----------------------------------------------------------------------
@@ -34,14 +34,14 @@ contract KlubFactory is Multicall {
     /// IMMUTABLES
     /// -----------------------------------------------------------------------
     
-    Klub internal immutable klubMaster;
+    Keep internal immutable keepMaster;
 
     /// -----------------------------------------------------------------------
     /// CONSTRUCTOR
     /// -----------------------------------------------------------------------
 
-    constructor(Klub _klubMaster) payable {
-        klubMaster = _klubMaster;
+    constructor(Keep _keepMaster) payable {
+        keepMaster = _keepMaster;
     }
 
     /// -----------------------------------------------------------------------
@@ -49,9 +49,9 @@ contract KlubFactory is Multicall {
     /// -----------------------------------------------------------------------
 
     function determine(bytes32 name) public view virtual returns (
-        address club, bool deployed
+        address keep, bool deployed
     ) {   
-        (club, deployed) = address(klubMaster).
+        (keep, deployed) = address(keepMaster).
             predictDeterministicAddress
                 (
                     name, 
@@ -70,8 +70,8 @@ contract KlubFactory is Multicall {
         uint256 threshold,
         bytes32 name // salt
     ) public payable virtual {
-        Klub klub = Klub(
-            address(klubMaster).clone
+        Keep keep = Keep(
+            address(keepMaster).clone
                 (
                     name,
                     abi.encodePacked(
@@ -83,7 +83,7 @@ contract KlubFactory is Multicall {
                 )
             );
 
-        klub.init{value: msg.value}(
+        keep.init{value: msg.value}(
             calls,
             signers,
             threshold
