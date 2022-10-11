@@ -1,19 +1,15 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.4;
 
-/// @notice Interface for remote metadata fetcher for ERC1155 URI.
-abstract contract URIRemoteFetcher {
-    function fetchURI(address origin, uint256 id) public view virtual returns (string memory);
-}
+import {Owned} from "./utils/Owned.sol";
+import {URIRemoteFetcher} from "./URIRemoteFetcher.sol";
 
 /// @notice Open-ended metadata fetcher for ERC1155 URI.
 /// @author z0r0z.eth
-contract URIFetcher {
+contract URIFetcher is Owned {
     /// -----------------------------------------------------------------------
     /// Events
     /// -----------------------------------------------------------------------
-
-    event OwnerUpdated(address indexed owner, address indexed newOwner);
 
     event URIRemoteFetcherSet(
         address indexed owner, 
@@ -24,13 +20,7 @@ contract URIFetcher {
     /// Errors
     /// -----------------------------------------------------------------------
 
-    error NotOwner();
-
-    /// -----------------------------------------------------------------------
-    /// Ownership Storage
-    /// -----------------------------------------------------------------------
-
-    address public owner;
+    error NotAuthorized();
 
     /// -----------------------------------------------------------------------
     /// URI Storage
@@ -42,22 +32,8 @@ contract URIFetcher {
     /// Constructor
     /// -----------------------------------------------------------------------
 
-    constructor(address _owner) payable {
-        owner = _owner;
-
-        emit OwnerUpdated(address(0), _owner);
-    }
-
-    /// -----------------------------------------------------------------------
-    /// Ownership Logic
-    /// -----------------------------------------------------------------------
-
-    function setOwner(address _owner) public payable virtual {
-        if (msg.sender != owner) revert NotOwner();
-
-        owner = _owner;
-
-        emit OwnerUpdated(msg.sender, _owner);
+    constructor(address _owner, URIRemoteFetcher _uriRemoteFetcher) payable Owned(_owner) {
+        uriRemoteFetcher = _uriRemoteFetcher;
     }
 
     /// -----------------------------------------------------------------------
@@ -68,9 +44,7 @@ contract URIFetcher {
         return uriRemoteFetcher.fetchURI(msg.sender, id);
     }
 
-    function setURIRemote(URIRemoteFetcher _uriRemoteFetcher) public payable virtual {
-        if (msg.sender != owner) revert NotOwner();
-
+    function setURIRemote(URIRemoteFetcher _uriRemoteFetcher) public payable onlyOwner virtual {
         uriRemoteFetcher = _uriRemoteFetcher;
 
         emit URIRemoteFetcherSet(msg.sender, _uriRemoteFetcher);
